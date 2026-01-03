@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8">
+  <title>ثبت اطلاعات و QR</title>
+</head>
+<body>
+
+<h2>ثبت اطلاعات مشتری</h2>
+
+<input id="name" placeholder="نام مشتری">
+<input id="code" placeholder="کد مشتری">
+<button onclick="saveData()">ذخیره و ساخت QR</button>
+
+<p id="result"></p>
+<div id="qrcode"></div>
+
+<!-- کتابخانه QR -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDN3DOqNnF_uQuB1SCnC0zSMYHd20gBI-A",
+  authDomain: "qr-system2026.firebaseapp.com",
+  projectId: "qr-system2026",
+  storageBucket: "qr-system2026.firebasestorage.app",
+  messagingSenderId: "630932286712",
+  appId: "1:630932286712:web:07f7fcf5b89eff8ef55f0d"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.saveData = async function() {
+  const name = document.getElementById("name").value;
+  const code = document.getElementById("code").value;
+
+  if(!name || !code) { alert("همه فیلدها را پر کنید"); return; }
+
+  const docRef = await addDoc(collection(db, "qrData"), {
+    name,
+    code,
+    time: new Date()
+  });
+
+  document.getElementById("result").innerText = "ذخیره شد ✅ ID: " + docRef.id;
+
+  // پاک کردن QR قبلی
+  document.getElementById("qrcode").innerHTML = "";
+
+  // لینک کامل برای QR
+  const link = window.location.origin.replace("qrcode.html","showInfo.html") + "?id=" + docRef.id;
+
+  // ساخت QR
+  new QRCode(document.getElementById("qrcode"), {
+    text: link,
+    width: 200,
+    height: 200
+  });
+}
+</script>
+
+</body>
+</html>
